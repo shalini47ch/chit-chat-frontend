@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://chit-chat-ashen-three.vercel.app/api/:path*"
+    }
+  ]
+}
