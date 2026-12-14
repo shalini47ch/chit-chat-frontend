@@ -7,8 +7,9 @@ import { BrowserRouter } from "react-router-dom";
 import ChatProvider from "./Context/ChatProvider";
 import { extendTheme } from "@chakra-ui/react";
 import axios from "axios";
+import { API_URL } from "./config/api";
 
-axios.defaults.baseURL = process.env.REACT_APP_API_URL || "";
+axios.defaults.baseURL = API_URL;
 
 const theme = extendTheme({
   fonts: {
