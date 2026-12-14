@@ -3,8 +3,6 @@ import {
   FormControl,
   FormLabel,
   Input,
-  InputGroup,
-  InputRightElement,
 } from "@chakra-ui/react";
 import { Button } from "@chakra-ui/react";
 import { useState } from "react";
@@ -16,14 +14,9 @@ const Login = () => {
   const [email, setEmail] = useState();
   const [password, setPassword] = useState();
 
-  const [show, setShow] = useState(false);
   const[loading,setLoading]=useState(false)
   const toast=useToast()
   const history = useHistory();
-
-  function handleClick() {
-    setShow(!show);
-  }
 
   const submitHandler=async()=>{
     setLoading(true);
@@ -56,7 +49,6 @@ const Login = () => {
         },
         config
       );
-      console.log(data);
       toast({
         title: "Login Successful",
         status: "success",
@@ -107,20 +99,13 @@ const Login = () => {
 
       <FormControl id="password" isRequired>
         <FormLabel  fontSize="sm">Password</FormLabel>
-        <InputGroup size="md">
-          <Input
-            type={show ? "text" : "password"}
-            placeholder="Enter your Password"
-            onChange={(e) => setPassword(e.target.value)}
-            size="sm"
-            value={password}
-          />
-          <InputRightElement width="4.5rem">
-            <Button h="1.75rem" size="sm" onClick={handleClick} style={{marginBottom:"10px"}} variant="ghost">
-                {show ? "Hide" : "Show"}
-            </Button>
-          </InputRightElement>
-        </InputGroup>
+        <Input
+          type="password"
+          placeholder="Enter your Password"
+          onChange={(e) => setPassword(e.target.value)}
+          size="sm"
+          value={password}
+        />
       </FormControl>
 
       {/*Signup button logic */}

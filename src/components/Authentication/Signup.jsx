@@ -3,8 +3,6 @@ import {
   FormControl,
   FormLabel,
   Input,
-  InputGroup,
-  InputRightElement,
 } from "@chakra-ui/react";
 import { Button } from "@chakra-ui/react";
 import { useState } from "react";
@@ -18,15 +16,10 @@ const Signup = () => {
   const [password, setPassword] = useState();
   const [confirmpassword, setConfirmpassword] = useState();
   const [pic, setPic] = useState();
-  const [show, setShow] = useState(false);
   //here add the functionality of loading as well
   const [loading, setLoading] = useState(false);
   const history=useHistory();
   const toast = useToast();
-
-  function handleClick() {
-    setShow(!show);
-  }
 
   const postDetails = (pics) => {
     setLoading(true);
@@ -53,12 +46,17 @@ const Signup = () => {
         .then((res) => res.json())
         .then((data) => {
           setPic(data.secure_url || data.url?.replace(/^http:/, "https:"));
-          // console.log(data.url.toString());
-          console.log(data)
           setLoading(false);
         })
         .catch((err) => {
-          console.log(err);
+          toast({
+            title: "Unable to upload image",
+            description: err.message || "Please try again.",
+            status: "error",
+            duration: 5000,
+            isClosable: true,
+            position: "bottom",
+          });
           setLoading(false);
         });
     } else {
@@ -100,7 +98,6 @@ const Signup = () => {
       })
       return 
     }
-    console.log(name, email, password, pic);
     try {
       const config = {
         headers: {
@@ -117,7 +114,6 @@ const Signup = () => {
         },
         config
       );
-      console.log(data);
       toast({
         title: "Registration Successful",
         status: "success",
@@ -165,47 +161,22 @@ const Signup = () => {
 
       <FormControl id="password" isRequired>
         <FormLabel fontSize="sm">Password</FormLabel>
-        <InputGroup size="md">
-          <Input
-            type={show ? "text" : "password"}
-            placeholder="Enter your Password"
-            onChange={(e) => setPassword(e.target.value)}
-            size="sm"
-          />
-          <InputRightElement width="4.5rem">
-            <Button
-              h="1.75rem"
-              size="sm"
-              onClick={handleClick}
-              style={{ marginBottom: "10px" }}
-              variant="ghost"
-            >
-              {show ? "Hide" : "Show"}
-            </Button>
-          </InputRightElement>
-        </InputGroup>
+        <Input
+          type="password"
+          placeholder="Enter your Password"
+          onChange={(e) => setPassword(e.target.value)}
+          size="sm"
+        />
       </FormControl>
 
       <FormControl id="password" isRequired>
         <FormLabel fontSize="sm">Confirm Password</FormLabel>
-        <InputGroup size="md">
-          <Input
-            type={show ? "text" : "password"}
-            placeholder="Confirm your password"
-            onChange={(e) => setConfirmpassword(e.target.value)}
-            size="sm"
-          />
-          <InputRightElement width="4.5rem">
-            <Button
-              h="1.75rem"
-              size="sm"
-              onClick={handleClick}
-              style={{ marginBottom: "10px" }}
-            >
-              {!show ? "Hide" : "Show"}
-            </Button>
-          </InputRightElement>
-        </InputGroup>
+        <Input
+          type="password"
+          placeholder="Confirm your password"
+          onChange={(e) => setConfirmpassword(e.target.value)}
+          size="sm"
+        />
       </FormControl>
 
       {/* Upload picture logic */}
