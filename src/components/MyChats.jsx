@@ -8,6 +8,7 @@ import ChatLoading from "./ChatLoading";
 import GroupChatModal from "./miscellaneous/GroupChatModal";
 import { Button } from "@chakra-ui/react";
 import { ChatState } from "../Context/ChatProvider";
+import { Avatar } from "@chakra-ui/avatar";
 
 const MyChats = ({ fetchAgain }) => {
   const [loggedUser, setLoggedUser] = useState();
@@ -17,6 +18,7 @@ const MyChats = ({ fetchAgain }) => {
   const toast = useToast();
 
   const fetchChats = async () => {
+    if (!user?.token) return;
     // console.log(user._id);
     try {
       const config = {
@@ -26,7 +28,6 @@ const MyChats = ({ fetchAgain }) => {
       };
 
       const { data } = await axios.get("/api/chat", config);
-      console.log(data)
       setChats(data);
     } catch (error) {
       toast({
@@ -48,18 +49,18 @@ const MyChats = ({ fetchAgain }) => {
 
   return (
     <Box
+      className="chat-sidebar"
       display={{ base: selectedChat ? "none" : "flex", md: "flex" }}
       flexDir="column"
       alignItems="center"
-      p={3}
-      bg="white"
+      p={4}
       w={{ base: "100%", md: "31%" }}
       borderRadius="lg"
       borderWidth="1px"
     >
       <Box
         pb={3}
-        px={3}
+        px={1}
         fontSize={{ base: "28px", md: "30px" }}
         fontFamily="Work sans"
         display="flex"
@@ -67,11 +68,14 @@ const MyChats = ({ fetchAgain }) => {
         justifyContent="space-between"
         alignItems="center"
       >
-        <Text fontSize="xl">My Chats</Text>
+        <Text fontSize="lg" fontWeight="800" letterSpacing="-0.03em">Messages</Text>
         <GroupChatModal>
           <Button
             display="flex"
-            fontSize={{ base: "17px", md: "10px", lg: "17px" }}
+            fontSize="sm"
+            size="sm"
+            colorScheme="brand"
+            borderRadius="10px"
             rightIcon={<AddIcon />}
           >
             New Group Chat
@@ -81,8 +85,8 @@ const MyChats = ({ fetchAgain }) => {
       <Box
         display="flex"
         flexDir="column"
-        p={3}
-        bg="#F8F8F8"
+        p={1}
+        bg="white"
         w="100%"
         h="100%"
         borderRadius="lg"
@@ -93,27 +97,34 @@ const MyChats = ({ fetchAgain }) => {
             {chats.map((chat) => (
               <Box
                 onClick={() => setSelectedChat(chat)}
+                className={`chat-row ${selectedChat?._id === chat._id ? "active" : ""}`}
                 cursor="pointer"
-                bg={selectedChat === chat ? "#38B2AC" : "#E8E8E8"}
-                color={selectedChat === chat ? "white" : "black"}
+                color="#1f2937"
                 px={3}
-                py={2}
-                borderRadius="lg"
+                py={3}
+                mb={1}
+                borderRadius="12px"
                 key={chat._id}
               >
-                <Text>
-                  {!chat.isGroupChat
-                    ? getSender(loggedUser, chat.users)
-                    : chat.chatName}
-                </Text>
-                {chat.latestMessage && (
-                  <Text fontSize="xs">
-                    <b>{chat.latestMessage.sender.name} : </b>
-                    {chat.latestMessage.content.length > 50
-                      ? chat.latestMessage.content.substring(0, 51) + "..."
-                      : chat.latestMessage.content}
-                  </Text>
-                )}
+                <Box display="flex" alignItems="center" gap={3}>
+                  <Avatar
+                    size="sm"
+                    name={!chat.isGroupChat ? getSender(loggedUser, chat.users) : chat.chatName}
+                    src={!chat.isGroupChat ? chat.users.find((u) => u._id !== loggedUser?._id)?.pic : undefined}
+                  />
+                  <Box minW={0} flex={1}>
+                    <Text fontWeight="700" fontSize="sm" noOfLines={1}>
+                      {!chat.isGroupChat
+                        ? getSender(loggedUser, chat.users)
+                        : chat.chatName}
+                    </Text>
+                    {chat.latestMessage && (
+                      <Text fontSize="xs" color="#8a94a6" noOfLines={1} mt={1}>
+                        {chat.latestMessage.sender.name}: {chat.latestMessage.content}
+                      </Text>
+                    )}
+                  </Box>
+                </Box>
               </Box>
             ))}
           </Stack>

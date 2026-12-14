@@ -12,7 +12,12 @@ const ChatProvider = ({ children }) => {
 
   //now here the next step is to get the data from local storage and see it in useEffect
   useEffect(() => {
-    const userInfo = JSON.parse(localStorage.getItem("userInfo"));
+    let userInfo = null;
+    try {
+      userInfo = JSON.parse(localStorage.getItem("userInfo"));
+    } catch (_) {
+      localStorage.removeItem("userInfo");
+    }
     setUser(userInfo);
   }, []);
 

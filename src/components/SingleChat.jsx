@@ -2,20 +2,18 @@ import { FormControl } from "@chakra-ui/form-control";
 import { Input } from "@chakra-ui/input";
 import { Box, Text } from "@chakra-ui/layout";
 import "./style.css";
-import { IconButton, Spinner, useToast } from "@chakra-ui/react";
+import { IconButton, Spinner, useToast, InputGroup, InputRightElement } from "@chakra-ui/react";
 import { getSender, getSenderFull } from "../config/ChatLogics";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { ArrowBackIcon } from "@chakra-ui/icons";
 import ProfileModal from "./miscellaneous/ProfileModal";
 import ScrollableChat from "./ScrollableChat";
-import Lottie from "react-lottie";
-import animationData from "../animations/typing.json";
 
 import io from "socket.io-client";
 import UpdateGroupChatModal from "./miscellaneous/UpdateGroupChatModal";
 import { ChatState } from "../Context/ChatProvider";
-const ENDPOINT = "http://localhost:5000";//later add the deployed link of vercel app
+const ENDPOINT = process.env.REACT_APP_API_URL || "http://localhost:5000";
 var socket, selectedChatCompare;
 
 const SingleChat = ({ fetchAgain, setFetchAgain }) => {
@@ -27,14 +25,6 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
   const [istyping, setIsTyping] = useState(false);
   const toast = useToast();
 
-  const defaultOptions = {
-    loop: true,
-    autoplay: true,
-    animationData: animationData,
-    rendererSettings: {
-      preserveAspectRatio: "xMidYMid slice",
-    },
-  };
   const { selectedChat, setSelectedChat, user, notification, setNotification } =
     ChatState();
 
@@ -71,7 +61,9 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
   };
 
   const sendMessage = async (event) => {
-    if (event.key === "Enter" && newMessage) {
+    if (event && event.preventDefault) event.preventDefault();
+    if (newMessage.trim()) {
+      const messageText = newMessage.trim();
       socket.emit("stop typing", selectedChat._id);
       try {
         const config = {
@@ -84,13 +76,13 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
         const { data } = await axios.post(
           "/api/message",
           {
-            content: newMessage,
-            chatId: selectedChat,
+            content: messageText,
+            chatId: selectedChat._id,
           },
           config
         );
         socket.emit("new message", data);
-        setMessages([...messages, data]);
+        setMessages((current) => [...current, data]);
       } catch (error) {
         toast({
           title: "Error Occured!",
@@ -106,13 +98,12 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
 
   useEffect(() => {
     socket = io(ENDPOINT);
-    socket.emit("setup", user);
+    if (user) socket.emit("setup", user);
     socket.on("connected", () => setSocketConnected(true));
     socket.on("typing", () => setIsTyping(true));
     socket.on("stop typing", () => setIsTyping(false));
-
-    // eslint-disable-next-line
-  }, []);
+    return () => socket?.disconnect();
+  }, [user]);
 
   useEffect(() => {
     fetchMessages();
@@ -122,7 +113,8 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
   }, [selectedChat]);
 
   useEffect(() => {
-    socket.on("message recieved", (newMessageRecieved) => {
+    if (!socket) return undefined;
+    const handleMessage = (newMessageRecieved) => {
       if (
         !selectedChatCompare || // if chat is not selected or doesn't match current chat
         selectedChatCompare._id !== newMessageRecieved.chat._id
@@ -132,10 +124,12 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
           setFetchAgain(!fetchAgain);
         }
       } else {
-        setMessages([...messages, newMessageRecieved]);
+        setMessages((current) => [...current, newMessageRecieved]);
       }
-    });
-  });
+    };
+    socket.on("message recieved", handleMessage);
+    return () => socket.off("message recieved", handleMessage);
+  }, [notification, setNotification, setFetchAgain, fetchAgain]);
 
   const typingHandler = (e) => {
     setNewMessage(e.target.value);
@@ -146,16 +140,13 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
       setTyping(true);
       socket.emit("typing", selectedChat._id);
     }
-    let lastTypingTime = new Date().getTime();
-    var timerLength = 3000;
-    setTimeout(() => {
-      var timeNow = new Date().getTime();
-      var timeDiff = timeNow - lastTypingTime;
-      if (timeDiff >= timerLength && typing) {
+    clearTimeout(window.__chitChatTypingTimer);
+    window.__chitChatTypingTimer = setTimeout(() => {
+      if (typing) {
         socket.emit("stop typing", selectedChat._id);
         setTyping(false);
       }
-    }, timerLength);
+    }, 3000);
   };
 
   return (
@@ -163,11 +154,12 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
       {selectedChat ? (
         <>
           <Text
-            fontSize={{ base: "28px", md: "30px" }}
+            fontSize={{ base: "20px", md: "22px" }}
+            fontWeight="800"
+            letterSpacing="-0.03em"
             pb={3}
             px={2}
             w="100%"
-            fontFamily="Work sans"
             display="flex"
             justifyContent={{ base: "space-between" }}
             alignItems="center"
@@ -200,11 +192,13 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
             display="flex"
             flexDir="column"
             justifyContent="flex-end"
-            p={3}
-            bg="#E8E8E8"
+            px={3}
+            pb={3}
+            pt={2}
+            bg="#fbfcfe"
             w="100%"
             h="100%"
-            borderRadius="lg"
+            borderRadius="14px"
             overflowY="hidden"
           >
             {loading ? (
@@ -221,32 +215,37 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
               </div>
             )}
 
-            <FormControl
-              onKeyDown={sendMessage}
-              id="first-name"
-              isRequired
-              mt={3}
-            >
-              {istyping ? (
-                <div>
-                  <Lottie
-                    options={defaultOptions}
-                    // height={50}
-                    width={70}
-                    style={{ marginBottom: 15, marginLeft: 0 }}
-                  />
-                </div>
-              ) : (
-                <></>
+            <Box className="composer">
+              {istyping && (
+                <Text fontSize="xs" color="#8a94a6" mb={2}>Typing...</Text>
               )}
-              <Input
-                variant="filled"
-                bg="#E0E0E0"
-                placeholder="Enter a message.."
-                value={newMessage}
-                onChange={typingHandler}
-              />
-            </FormControl>
+              <FormControl id="message">
+                <InputGroup size="lg">
+                  <Input
+                    bg="#f4f6fa"
+                    border="1px solid #edf0f5"
+                    borderRadius="12px"
+                    placeholder="Write a message..."
+                    value={newMessage}
+                    onChange={typingHandler}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" && !event.shiftKey) sendMessage(event);
+                    }}
+                  />
+                  <InputRightElement width="48px" pr={1}>
+                    <IconButton
+                      aria-label="Send message"
+                      size="sm"
+                      colorScheme="brand"
+                      borderRadius="10px"
+                      onClick={sendMessage}
+                      icon={<Text fontWeight="800" lineHeight="1">↑</Text>}
+                      isDisabled={!newMessage.trim()}
+                    />
+                  </InputRightElement>
+                </InputGroup>
+              </FormControl>
+            </Box>
           </Box>
         </>
       ) : (

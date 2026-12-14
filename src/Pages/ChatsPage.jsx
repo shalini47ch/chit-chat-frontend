@@ -9,14 +9,15 @@ const ChatsPage = () => {
   const { user } = ChatState();
   const [fetchAgain,setFetchAgain]=useState(false)
   return (
-    <div style={{ width: "100%" }}>
+    <div className="chat-shell">
       {user && <SideDrawer />}
       <Box
         display="flex"
         justifyContent="space-between"
         w="100%"
-        p="10"
-        h="91.7vh"
+        p={{ base: 0, md: "16px" }}
+        gap={{ md: "16px" }}
+        h={{ base: "calc(100vh - 64px)", md: "calc(100vh - 80px)" }}
       >
         {user && <MyChats />}
         {user && <ChatBox fetchAgain={fetchAgain} setFetchAgain={setFetchAgain} />}

@@ -8,6 +8,7 @@ const ChatBox = ({ fetchAgain, setFetchAgain }) => {
 
   return (
     <Box
+      className="chat-panel"
       display={{ base: selectedChat ? "flex" : "none", md: "flex" }}
       alignItems="center"
       flexDir="column"

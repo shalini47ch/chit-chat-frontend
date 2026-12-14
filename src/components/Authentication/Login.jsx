@@ -13,7 +13,6 @@ import axios from "axios";
 import { useHistory } from "react-router";
 
 const Login = () => {
-  const [name, setName] = useState();
   const [email, setEmail] = useState();
   const [password, setPassword] = useState();
 
@@ -27,8 +26,7 @@ const Login = () => {
   }
 
   const submitHandler=async()=>{
-
-    setLoading(false);
+    setLoading(true);
     if(!email ||!password){
       toast({
         title: "Please fill the required fields",
@@ -68,11 +66,11 @@ const Login = () => {
       });
       localStorage.setItem("userInfo", JSON.stringify(data));
       setLoading(false);
-      history.push("/chats");
+      history.push("/chat");
     } catch (error) {
       toast({
         title: "Error Occured!",
-        description: error.response.data.message,
+        description: error.response?.data?.message || "Unable to sign in",
         status: "error",
         duration: 5000,
         isClosable: true,
@@ -118,8 +116,8 @@ const Login = () => {
             value={password}
           />
           <InputRightElement width="4.5rem">
-            <Button h="1.75rem" size="sm" onClick={handleClick} style={{marginBottom:"10px"}}>
-              {!show ? "Hide" : "Show"}
+            <Button h="1.75rem" size="sm" onClick={handleClick} style={{marginBottom:"10px"}} variant="ghost">
+                {show ? "Hide" : "Show"}
             </Button>
           </InputRightElement>
         </InputGroup>

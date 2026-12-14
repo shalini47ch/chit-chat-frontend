@@ -1,7 +1,7 @@
 import { Button } from "@chakra-ui/button";
 import { useDisclosure } from "@chakra-ui/hooks";
 import { Input } from "@chakra-ui/input";
-import { Box, Text } from "@chakra-ui/layout";
+import { Box, Text, HStack } from "@chakra-ui/layout";
 import {
   Menu,
   MenuButton,
@@ -26,8 +26,6 @@ import { useToast } from "@chakra-ui/toast";
 import ChatLoading from "../ChatLoading";
 import { Spinner } from "@chakra-ui/spinner";
 import ProfileModal from "./ProfileModal.jsx";
-import NotificationBadge from "react-notification-badge";
-import { Effect } from "react-notification-badge";
 import { getSender } from "../../config/ChatLogics";
 import UserListItem from "../userAvatar/userListItem";
 import { ChatState } from "../../Context/ChatProvider";
@@ -45,6 +43,7 @@ function SideDrawer() {
     setNotification,
     chats,
     setChats,
+    setUser,
   } = ChatState();
 
   const toast = useToast();
@@ -53,6 +52,8 @@ function SideDrawer() {
 
   const logoutHandler = () => {
     localStorage.removeItem("userInfo");
+    setUser(undefined);
+    setSelectedChat(undefined);
     history.push("/");
   };
 
@@ -106,7 +107,7 @@ function SideDrawer() {
       };
       const { data } = await axios.post("/api/chat", { userId }, config);
 
-      if (!chats.find((c) => c._id === data._id)) setChats([data, ...chats]);
+      if (!(chats || []).find((c) => c._id === data._id)) setChats([data, ...(chats || [])]);
       setSelectedChat(data);
       setLoadingChat(false);
       onClose();
@@ -125,33 +126,35 @@ function SideDrawer() {
   return (
     <>
       <Box
+        className="chat-topbar"
         display="flex"
         justifyContent="space-between"
         alignItems="center"
-        bg="white"
         w="100%"
-        p="5px 10px 5px 10px"
-        borderWidth="5px"
+        px={{ base: 4, md: 5 }}
       >
         <Tooltip label="Search Users to chat" hasArrow placement="bottom-end">
-          <Button variant="ghost" onClick={onOpen}>
-            <i className="fas fa-search"></i>
-            <Text d={{ base: "none", md: "flex" }} px={4}>
+          <Button variant="ghost" onClick={onOpen} color="#667085" leftIcon={<span className="fas fa-search" />}>
+            <Text d={{ base: "none", md: "flex" }}>
               Search User
             </Text>
           </Button>
         </Tooltip>
-        <Text fontSize="2xl" fontFamily="Work sans">
-         Chit-Chat
-        </Text>
+        <HStack spacing={2}>
+          <Avatar size="xs" name="ChitChat" bg="brand.500" color="white" />
+          <Text fontSize="xl" fontWeight="800" letterSpacing="-0.04em">ChitChat</Text>
+        </HStack>
         <div>
           <Menu>
             <MenuButton p={1}>
-              <NotificationBadge
-                count={notification.length}
-                effect={Effect.SCALE}
-              />
-              <BellIcon fontSize="2xl" m={1} />
+              <Box position="relative" display="inline-flex">
+                <BellIcon fontSize="2xl" m={1} />
+                {notification.length > 0 && (
+                  <Box position="absolute" top="-2px" right="-2px" bg="red.500" color="white" borderRadius="full" fontSize="10px" minW="16px" h="16px" textAlign="center" lineHeight="16px">
+                    {notification.length}
+                  </Box>
+                )}
+              </Box>
             </MenuButton>
             <MenuList pl={2}>
               {!notification.length && "No New Messages"}

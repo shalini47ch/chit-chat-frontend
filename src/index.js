@@ -5,10 +5,36 @@ import App from "./App";
 import { ChakraProvider } from "@chakra-ui/react";
 import { BrowserRouter } from "react-router-dom";
 import ChatProvider from "./Context/ChatProvider";
+import { extendTheme } from "@chakra-ui/react";
+import axios from "axios";
+
+axios.defaults.baseURL = process.env.REACT_APP_API_URL || "";
+
+const theme = extendTheme({
+  fonts: {
+    heading: "'Manrope', sans-serif",
+    body: "'Manrope', sans-serif",
+  },
+  colors: {
+    brand: {
+      50: "#eef7ff",
+      100: "#d8ecff",
+      500: "#4f46e5",
+      600: "#4338ca",
+      700: "#3730a3",
+    },
+  },
+  styles: {
+    global: {
+      body: { bg: "#f6f7fb", color: "#172033" },
+    },
+  },
+  radii: { xl: "18px", "2xl": "24px" },
+});
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
-  <ChakraProvider>
+  <ChakraProvider theme={theme}>
     <BrowserRouter>
       <ChatProvider>
         <App />

@@ -38,6 +38,7 @@ const Signup = () => {
         isClosable: true,
         position: "bottom",
       });
+      setLoading(false);
       return;
     }
     if (pics.type === "image/jpeg" || pics.type === "image/png" || pics.type==="image/jpg") {
@@ -74,7 +75,7 @@ const Signup = () => {
   };
 
   const submitHandler=async()=>{
-    setLoading(false);
+    setLoading(true);
     if(!name||!email ||!password||!confirmpassword){
       toast({
         title: "Please fill the required fields",
@@ -126,11 +127,11 @@ const Signup = () => {
       });
       localStorage.setItem("userInfo", JSON.stringify(data));
       setLoading(false);
-      history.push("/chats");
+      history.push("/chat");
     } catch (error) {
       toast({
         title: "Error Occured!",
-        description: error.response.data.message,
+        description: error.response?.data?.message || "Unable to create account",
         status: "error",
         duration: 5000,
         isClosable: true,
@@ -177,8 +178,9 @@ const Signup = () => {
               size="sm"
               onClick={handleClick}
               style={{ marginBottom: "10px" }}
+              variant="ghost"
             >
-              {!show ? "Hide" : "Show"}
+              {show ? "Hide" : "Show"}
             </Button>
           </InputRightElement>
         </InputGroup>
